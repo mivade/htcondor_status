@@ -51,7 +51,7 @@ function updateJobCounts(jobStatuses: Array<string>) {
   };
 
   for (let key in counts) {
-    setText(key, counts[key].toString());
+    setContent(key, counts[key].toString());
   }
 }
 
@@ -73,15 +73,15 @@ function getJobCount(jobStatuses: Array<string>, status: string): number {
 }
 
 /**
- * @brief Set the text of an HTML element
+ * @brief Replace the contents of an HTML element
  * @param id HTML element ID
- * @param text Text to set
+ * @param content Plain text or DOM nodes
  */
-function setText(id: string, text: string) {
+function setContent(id: string, content: string | Node) {
   let element = document.getElementById(id);
 
   if (element != null) {
-    element.innerHTML = text;
+    element.replaceChildren(content);
   }
   else {
     console.error(`Unable to locate element ${id}`);
@@ -182,19 +182,22 @@ async function showDetails(summary: SummaryData | null) {
   console.error(`Couldn't find job ${summary.GlobalJobId}`);
 }
 
-function showModal(jobDetails: any | null) {
+export function showModal(jobDetails: any | null) {
   if (jobDetails !== null) {
-    let lines: Array<string> = [];
+    const lines = document.createDocumentFragment();
 
     for (const key in jobDetails) {
-      const value = jobDetails[key];
-      lines.push(`<p><strong>${key}:</strong> ${value}</p>`);
+      const line = document.createElement("p");
+      const label = document.createElement("strong");
+      label.textContent = `${key}:`;
+      line.append(label, ` ${jobDetails[key]}`);
+      lines.append(line);
     }
 
-    setText("details-body", lines.join(""));
+    setContent("details-body", lines);
   }
   else {
-    setText("details-body", "Error finding job details");
+    setContent("details-body", "Error finding job details");
   }
 
   const modal = new Modal("#details-modal", {keyboard: true});
